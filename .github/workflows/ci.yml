@@ -1,10 +1,14 @@
-name: GreenCubes CI
+name: GreenCubes CI/CD
 
 on:
   push:
     branches: ["main", "feat/**"]
   pull_request:
     branches: ["main"]
+
+env:
+  AWS_REGION: ap-south-1
+  ECR_ROLE_ARN: arn:aws:iam::872138775318:role/github-actions-ecr-role
 
 jobs:
   validate:
@@ -22,3 +26,54 @@ jobs:
           test -f services/ingestor/Dockerfile
           test -f services/analytics/Dockerfile
           echo "All core project and Dockerfile checks passed."
+
+  build-and-push:
+    needs: validate
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    strategy:
+      matrix:
+        service:
+          - name: gc-telemetry-ui
+            path: ./services/ui
+          - name: gc-fleet-bff
+            path: ./services/bff
+          - name: gc-mqtt-ingestor
+            path: ./services/ingestor
+          - name: gc-analytics
+            path: ./services/analytics
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Assume AWS IAM Role via OIDC
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ env.ECR_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Login to Amazon ECR
+        id: login-ecr
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Set image tag
+        id: meta
+        run: echo "sha_tag=$(echo "${{ github.sha }}" | cut -c1-7)" >> $GITHUB_OUTPUT
+
+      - name: Build and push to ECR (main) / Build only (PR)
+        env:
+          ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+        run: |
+          if [ "${{ github.event_name }}" != "pull_request" ] && [ "${{ github.ref }}" == "refs/heads/main" ]; then
+            docker build -t "$ECR_REGISTRY/${{ matrix.service.name }}:${{ steps.meta.outputs.sha_tag }}" \
+                         -t "$ECR_REGISTRY/${{ matrix.service.name }}:latest" \
+                         "${{ matrix.service.path }}"
+            docker push "$ECR_REGISTRY/${{ matrix.service.name }}:${{ steps.meta.outputs.sha_tag }}"
+            docker push "$ECR_REGISTRY/${{ matrix.service.name }}:latest"
+          else
+            docker build -t "${{ matrix.service.name }}:${{ steps.meta.outputs.sha_tag }}" "${{ matrix.service.path }}"
+          fi
