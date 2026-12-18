@@ -1,0 +1,71 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: telemetry-dev
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/ADIJANNU/greencubes-ops.git
+    targetRevision: main
+    path: charts/telemetry-stack
+    helm:
+      valueFiles:
+        - values.yaml
+        - values-dev.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: dev
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: telemetry-staging
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/ADIJANNU/greencubes-ops.git
+    targetRevision: main
+    path: charts/telemetry-stack
+    helm:
+      valueFiles:
+        - values.yaml
+        - values-staging.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: staging
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: telemetry-prod
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/ADIJANNU/greencubes-ops.git
+    targetRevision: main
+    path: charts/telemetry-stack
+    helm:
+      valueFiles:
+        - values.yaml
+        - values-prod.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: prod
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=true
