@@ -8,7 +8,6 @@ on:
 
 env:
   AWS_REGION: ap-south-1
-  ECR_ROLE_ARN: arn:aws:iam::872138775318:role/github-actions-ecr-role
 
 jobs:
   validate:
@@ -32,7 +31,6 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      id-token: write
     strategy:
       matrix:
         service:
@@ -48,11 +46,12 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Assume AWS IAM Role via OIDC
+      - name: Configure AWS credentials
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         uses: aws-actions/configure-aws-credentials@v4
         with:
-          role-to-assume: ${{ env.ECR_ROLE_ARN }}
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region: ${{ env.AWS_REGION }}
 
       - name: Login to Amazon ECR
