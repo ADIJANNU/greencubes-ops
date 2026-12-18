@@ -1,0 +1,8 @@
+ui:
+  replicas: 1
+bff:
+  replicas: 1
+analytics:
+  replicas: 1
+ingestor:
+  replicas: 1

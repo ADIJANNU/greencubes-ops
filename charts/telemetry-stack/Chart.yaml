@@ -1,0 +1,6 @@
+apiVersion: v2
+name: telemetry-stack
+description: GreenCubes polyglot battery telemetry microservices
+type: application
+version: 0.1.0
+appVersion: "0.1.0"

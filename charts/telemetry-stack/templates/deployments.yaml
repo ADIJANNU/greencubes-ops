@@ -1,0 +1,62 @@
+{{- range $key, $svc := dict "ui" .Values.ui "bff" .Values.bff "analytics" .Values.analytics "ingestor" .Values.ingestor }}
+{{- if $svc.enabled }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $svc.name }}
+  namespace: {{ $.Release.Namespace }}
+  labels:
+    app: {{ $svc.name }}
+    env: {{ $.Release.Namespace }}
+spec:
+  replicas: {{ $svc.replicas }}
+  selector:
+    matchLabels:
+      app: {{ $svc.name }}
+  template:
+    metadata:
+      labels:
+        app: {{ $svc.name }}
+        env: {{ $.Release.Namespace }}
+    spec:
+      containers:
+        - name: {{ $svc.name }}
+          image: {{ $svc.image }}
+          imagePullPolicy: {{ $.Values.imagePullPolicy }}
+          {{- if $svc.port }}
+          ports:
+            - containerPort: {{ $svc.port }}
+          {{- end }}
+          env:
+            - name: ENV_NAME
+              value: {{ $.Release.Namespace | quote }}
+            - name: PG_HOST
+              value: {{ $.Values.hostGatewayIp | quote }}
+            - name: PG_DB
+              value: "battery_telemetry"
+            - name: PG_USER
+              value: "gc_admin"
+            - name: PG_PASS
+              value: "change_me_in_prod"
+            - name: PG_DSN
+              value: {{ printf "postgres://gc_admin:change_me_in_prod@%s:5432/battery_telemetry?sslmode=disable" $.Values.hostGatewayIp | quote }}
+            - name: MQTT_BROKER
+              value: {{ printf "tcp://%s:1883" $.Values.hostGatewayIp | quote }}
+            - name: MQTT_TOPIC
+              value: {{ printf "telemetry/%s/+/metrics" $.Release.Namespace | quote }}
+            - name: S3_BUCKET
+              value: {{ $.Values.s3Bucket | quote }}
+            - name: AWS_REGION
+              value: {{ $.Values.awsRegion | quote }}
+            - name: ANALYTICS_URL
+              value: {{ printf "http://%s.%s.svc.cluster.local:8000" $.Values.analytics.name $.Release.Namespace | quote }}
+          resources:
+            requests:
+              cpu: {{ $svc.resources.requests.cpu | quote }}
+              memory: {{ $svc.resources.requests.memory | quote }}
+            limits:
+              cpu: {{ $svc.resources.limits.cpu | quote }}
+              memory: {{ $svc.resources.limits.memory | quote }}
+{{- end }}
+{{- end }}

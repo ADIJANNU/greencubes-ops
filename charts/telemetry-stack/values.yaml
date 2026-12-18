@@ -1,0 +1,60 @@
+imagePullPolicy: IfNotPresent
+
+hostGatewayIp: "172.17.0.1"
+s3Bucket: "gc-battery-telemetry-872138775318-aps1"
+awsRegion: "ap-south-1"
+
+ui:
+  enabled: true
+  name: telemetry-ui
+  image: gc-telemetry-ui:dev
+  replicas: 1
+  port: 80
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 200m
+      memory: 128Mi
+
+bff:
+  enabled: true
+  name: fleet-bff
+  image: gc-fleet-bff:dev
+  replicas: 1
+  port: 3000
+  resources:
+    requests:
+      cpu: 50m
+      memory: 96Mi
+    limits:
+      cpu: 250m
+      memory: 192Mi
+
+analytics:
+  enabled: true
+  name: analytics
+  image: gc-analytics:dev
+  replicas: 1
+  port: 8000
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      cpu: 250m
+      memory: 256Mi
+
+ingestor:
+  enabled: true
+  name: mqtt-ingestor
+  image: gc-mqtt-ingestor:dev
+  replicas: 1
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 200m
+      memory: 128Mi
