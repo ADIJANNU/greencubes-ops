@@ -20,9 +20,13 @@ spec:
         app: {{ $svc.name }}
         env: {{ $.Release.Namespace }}
     spec:
+      {{- if $.Values.imagePullSecretName }}
+      imagePullSecrets:
+        - name: {{ $.Values.imagePullSecretName }}
+      {{- end }}
       containers:
         - name: {{ $svc.name }}
-          image: {{ $svc.image }}
+          image: "{{ $.Values.imageRegistry }}/{{ $svc.repository }}:{{ $svc.tag }}"
           imagePullPolicy: {{ $.Values.imagePullPolicy }}
           {{- if $svc.port }}
           ports:
