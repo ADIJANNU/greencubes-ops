@@ -1,4 +1,6 @@
-imagePullPolicy: IfNotPresent
+imageRegistry: "872138775318.dkr.ecr.ap-south-1.amazonaws.com"
+imagePullPolicy: Always
+imagePullSecretName: "ecr-regcred"
 
 hostGatewayIp: "172.17.0.1"
 s3Bucket: "gc-battery-telemetry-872138775318-aps1"
@@ -7,7 +9,8 @@ awsRegion: "ap-south-1"
 ui:
   enabled: true
   name: telemetry-ui
-  image: gc-telemetry-ui:dev
+  repository: gc-telemetry-ui
+  tag: "latest"
   replicas: 1
   port: 80
   resources:
@@ -21,7 +24,8 @@ ui:
 bff:
   enabled: true
   name: fleet-bff
-  image: gc-fleet-bff:dev
+  repository: gc-fleet-bff
+  tag: "latest"
   replicas: 1
   port: 3000
   resources:
@@ -35,7 +39,8 @@ bff:
 analytics:
   enabled: true
   name: analytics
-  image: gc-analytics:dev
+  repository: gc-analytics
+  tag: "latest"
   replicas: 1
   port: 8000
   resources:
@@ -49,7 +54,8 @@ analytics:
 ingestor:
   enabled: true
   name: mqtt-ingestor
-  image: gc-mqtt-ingestor:dev
+  repository: gc-mqtt-ingestor
+  tag: "latest"
   replicas: 1
   resources:
     requests:
